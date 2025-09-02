@@ -1,0 +1,12 @@
+(
+{"type":"METHOD","_classDescription":{"_className":"Java.ecom.coding.controller.UserController","separator":".","_attributes":["public"],"supers":[],"@type":"classDescription"},"language":"JAVA","_methodName":"signup","_attributes":["public"],"_argNames":["signupdto"],"_argTypes":["Java.ecom.coding.dto.Signupdto"],"_returnType":"java.lang.String","offset":541,"@type":"methodDescription"}
+(
+{"type":"METHOD","_classDescription":{"_className":"Java.ecom.coding.servicetest.UserService","separator":".","_attributes":["public"],"supers":[],"@type":"classDescription"},"language":"JAVA","_methodName":"userSignup","_attributes":["public"],"_argNames":["signupdto"],"_argTypes":["Java.ecom.coding.dto.Signupdto"],"_returnType":"java.lang.String","offset":611,"@type":"methodDescription"}
+(
+{"type":"METHOD","_classDescription":{"_className":"Java.ecom.coding.repo.UserRepo","separator":".","_attributes":["public","abstract","interface"],"supers":["org.springframework.data.jpa.repository.JpaRepository","org.springframework.data.repository.ListCrudRepository","org.springframework.data.repository.CrudRepository","org.springframework.data.repository.Repository","org.springframework.data.repository.ListPagingAndSortingRepository","org.springframework.data.repository.PagingAndSortingRepository","org.springframework.data.repository.Repository","org.springframework.data.repository.query.QueryByExampleExecutor"],"@type":"classDescription"},"language":"JAVA","_methodName":"existsByEmail","_attributes":["public","abstract","interface"],"_argNames":["email"],"_argTypes":["java.lang.String"],"_returnType":"boolean","offset":605,"@type":"methodDescription"}
+)
+(
+{"type":"METHOD","_classDescription":{"_className":"Java.ecom.coding.model.Users","separator":".","_attributes":["public"],"supers":[],"@type":"classDescription"},"language":"JAVA","_methodName":"new","_attributes":["public"],"_argNames":[],"_argTypes":[],"_returnType":"Java.ecom.coding.model.Users","offset":1113,"@type":"methodDescription"}
+)
+)
+)

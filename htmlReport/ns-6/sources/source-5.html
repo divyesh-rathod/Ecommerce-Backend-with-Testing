@@ -1,0 +1,105 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > Users</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">Java.ecom.coding.model</a>
+</div>
+
+<h1>Coverage Summary for Class: Users (Java.ecom.coding.model)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">Users</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package Java.ecom.coding.model;
+&nbsp;
+&nbsp;import Java.ecom.coding.enums.Roles;
+&nbsp;import jakarta.persistence.*;
+&nbsp;import lombok.Data;
+&nbsp;
+&nbsp;@Entity
+&nbsp;@Data
+&nbsp;@Table(name=&quot;USERS&quot;)
+&nbsp;public class Users {
+&nbsp;    @Id()
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    @Column(name=&quot;ID&quot;)
+&nbsp;    private long id;
+&nbsp;
+&nbsp;    @Column(name = &quot;FIRST_NAME&quot;)
+&nbsp;    private String firstName;
+&nbsp;
+&nbsp;    @Column(name = &quot;LAST_NAME&quot;)
+&nbsp;    private String lastName;
+&nbsp;
+&nbsp;    @Column(name = &quot;EMAIL&quot;, unique = true, nullable = false)
+&nbsp;    private String email;
+&nbsp;
+&nbsp;    @Column(name = &quot;PHONE_NUMBER&quot;)
+&nbsp;    private String phoneNumber;
+&nbsp;
+&nbsp;    @Column(name = &quot;PASSWORD&quot;, nullable = false)
+&nbsp;    private String password;
+&nbsp;
+&nbsp;    @Column(name = &quot;ROLE&quot;)
+&nbsp;    @Enumerated(EnumType.STRING)
+&nbsp;    private Roles role;
+&nbsp;
+&nbsp;    @Column(name = &quot;IS_BLOCKED&quot;, nullable = false, columnDefinition = &quot;boolean default false&quot;)
+&nbsp;    private boolean isBlocked = false;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-04-07 13:32</div>
+</div>
+</body>
+</html>

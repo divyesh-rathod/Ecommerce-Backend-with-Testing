@@ -1,0 +1,168 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CardService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">Java.ecom.coding.servicetest</a>
+</div>
+
+<h1>Coverage Summary for Class: CardService (Java.ecom.coding.servicetest)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">CardService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (16/16)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package Java.ecom.coding.servicetest;
+&nbsp;
+&nbsp;import Java.ecom.coding.dto.AddCardDto;
+&nbsp;import Java.ecom.coding.model.Card;
+&nbsp;import Java.ecom.coding.model.Users;
+&nbsp;import Java.ecom.coding.repo.CardRepo;
+&nbsp;import Java.ecom.coding.repo.UserRepo;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;
+&nbsp;import java.util.Collections;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Service
+<b class="fc">&nbsp;public class CardService {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CardRepo cardRepo;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepo userRepo;
+&nbsp;
+&nbsp;        public String addCard(String userEmail, AddCardDto addCardDto) {
+&nbsp;            // Retrieve the user by email
+<b class="fc">&nbsp;            Users user = userRepo.findByEmail(userEmail);</b>
+<b class="fc">&nbsp;            if (user == null) {</b>
+<b class="fc">&nbsp;                throw new IllegalArgumentException(&quot;User not found with email: &quot; + userEmail);</b>
+&nbsp;            }
+&nbsp;    
+&nbsp;            // Create a new Card entity
+<b class="fc">&nbsp;            Card card = new Card();</b>
+<b class="fc">&nbsp;            card.setUser(user);</b>
+<b class="fc">&nbsp;            card.setCardName(addCardDto.getCardName());</b>
+<b class="fc">&nbsp;            card.setSecurityCode(addCardDto.getSecurityCode());</b>
+<b class="fc">&nbsp;            card.setExpiryDate(addCardDto.getExpiryDate());</b>
+<b class="fc">&nbsp;            card.setCardNumber(addCardDto.getCardNumber());</b>
+&nbsp;    
+&nbsp;            // Save the card into the database
+<b class="fc">&nbsp;            cardRepo.save(card);</b>
+&nbsp;    
+<b class="fc">&nbsp;            return &quot;Card added successfully!&quot;;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;    public List&lt;Card&gt; getCardsByUserEmail(String userEmail) {
+<b class="fc">&nbsp;        List&lt;Card&gt; cards = cardRepo.findByUser_Email(userEmail);</b>
+<b class="fc">&nbsp;        if (cards.isEmpty()) {</b>
+<b class="fc">&nbsp;            return Collections.emptyList();</b>
+&nbsp;        }
+<b class="fc">&nbsp;        return cards;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-04-07 13:32</div>
+</div>
+</body>
+</html>

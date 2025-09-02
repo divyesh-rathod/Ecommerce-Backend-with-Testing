@@ -1,0 +1,282 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > UserService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">Java.ecom.coding.servicetest</a>
+</div>
+
+<h1>Coverage Summary for Class: UserService (Java.ecom.coding.servicetest)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">UserService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (8/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75.9%
+  </span>
+  <span class="absValue">
+    (44/58)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    95.1%
+  </span>
+  <span class="absValue">
+    (78/82)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package Java.ecom.coding.servicetest;
+&nbsp;
+&nbsp;import Java.ecom.coding.dto.*;
+&nbsp;
+&nbsp;import Java.ecom.coding.enums.Roles;
+&nbsp;import Java.ecom.coding.model.Users;
+&nbsp;import Java.ecom.coding.repo.UserRepo;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+&nbsp;@Service
+<b class="fc">&nbsp;public class UserService {</b>
+&nbsp;    @Autowired
+&nbsp;    private UserRepo userRepo;
+&nbsp;
+&nbsp;
+&nbsp;    public String userSignup(Signupdto signupdto) {
+<b class="fc">&nbsp;        if (userRepo.existsByEmail(signupdto.getEmail())) {</b>
+<b class="fc">&nbsp;            return &quot;Email already registered&quot;;</b>
+&nbsp;        }
+<b class="fc">&nbsp;        if (signupdto.getEmail().isBlank() ||</b>
+<b class="fc">&nbsp;                signupdto.getFirstName().isBlank() ||</b>
+<b class="fc">&nbsp;                signupdto.getLastName().isBlank() ||</b>
+<b class="fc">&nbsp;                signupdto.getPassword().isBlank() ||</b>
+<b class="pc">&nbsp;                signupdto.getRole().isBlank() ||</b>
+<b class="fc">&nbsp;                signupdto.getPhoneNumber().isBlank()) {</b>
+<b class="fc">&nbsp;            throw new IllegalArgumentException(&quot;Enter valid input&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Users user = new Users();</b>
+<b class="fc">&nbsp;        user.setEmail(signupdto.getEmail());</b>
+<b class="fc">&nbsp;        user.setFirstName(signupdto.getFirstName());</b>
+<b class="fc">&nbsp;        user.setLastName(signupdto.getLastName());</b>
+<b class="fc">&nbsp;        user.setPhoneNumber(signupdto.getPhoneNumber());</b>
+<b class="fc">&nbsp;        user.setRole(signupdto.getRole());</b>
+<b class="fc">&nbsp;        user.setPassword(signupdto.getPassword());</b>
+&nbsp;        // Hash the password using BCrypt
+&nbsp;
+&nbsp;
+<b class="fc">&nbsp;        userRepo.save(user);</b>
+<b class="fc">&nbsp;        return &quot;User signed up successfully!&quot;;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    public ResponseEntity&lt;String&gt; login(Logindto logindto) {
+&nbsp;        // Check for empty credentials first
+<b class="fc">&nbsp;        if (logindto.getEmail().isBlank() || logindto.getPassword().isBlank()) {</b>
+<b class="fc">&nbsp;            return ResponseEntity</b>
+<b class="fc">&nbsp;                    .status(HttpStatus.BAD_REQUEST)</b>
+<b class="fc">&nbsp;                    .body(&quot;Enter valid credentials&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Find user by email
+<b class="fc">&nbsp;        Users user = userRepo.findByEmail(logindto.getEmail());</b>
+<b class="fc">&nbsp;        if (user == null) {</b>
+<b class="fc">&nbsp;            return ResponseEntity</b>
+<b class="fc">&nbsp;                    .status(HttpStatus.NOT_FOUND)</b>
+<b class="fc">&nbsp;                    .body(&quot;User not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Check if user is blocked
+<b class="fc">&nbsp;        if (user.isBlocked()) {</b>
+<b class="fc">&nbsp;            return ResponseEntity</b>
+<b class="fc">&nbsp;                    .status(HttpStatus.FORBIDDEN)</b>
+<b class="fc">&nbsp;                    .body(&quot;Your account has been suspended. Please contact admin for assistance.&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Verify credentials
+<b class="pc">&nbsp;        if (user.getEmail().equals(logindto.getEmail()) &amp;&amp;</b>
+<b class="fc">&nbsp;                user.getPassword().equals(logindto.getPassword())) {</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(&quot;User login successfully&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity</b>
+<b class="fc">&nbsp;                .status(HttpStatus.UNAUTHORIZED)</b>
+<b class="fc">&nbsp;                .body(&quot;Bad credentials&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;    public String updateRoles(RoledetailsDTO roledetailsDTO) {
+<b class="pc">&nbsp;        if(roledetailsDTO.getRole().equals(Roles.ADMIN)) {</b>
+<b class="pc">&nbsp;            if (roledetailsDTO.getRole().isBlank() || roledetailsDTO.getEmail().isBlank()) {</b>
+<b class="nc">&nbsp;                throw new IllegalArgumentException(&quot;Enter valid details&quot;);</b>
+&nbsp;            }
+<b class="fc">&nbsp;            Users user = userRepo.findByEmail(roledetailsDTO.getEmail());</b>
+<b class="pc">&nbsp;            if (user == null) {</b>
+<b class="nc">&nbsp;                throw new IllegalArgumentException(&quot;User not found&quot;);</b>
+&nbsp;            }
+<b class="pc">&nbsp;            if (user.getRole().equals(Roles.USER) || user.getRole().equals(Roles.ADMIN)) {</b>
+<b class="fc">&nbsp;                if (user.getRole().equals(roledetailsDTO.getRole())) {</b>
+<b class="fc">&nbsp;                    throw new IllegalArgumentException(&quot;Same role exist, choose a different role&quot;);</b>
+&nbsp;                }
+<b class="fc">&nbsp;                user.setRole(roledetailsDTO.getRole());</b>
+<b class="fc">&nbsp;                userRepo.save(user);</b>
+<b class="fc">&nbsp;                return &quot;Role updated successfully for user :&quot; + roledetailsDTO.getEmail();</b>
+&nbsp;            }
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Error&quot;);</b>
+&nbsp;        }
+&nbsp;        else {
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Not Authorised&quot;);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;    public String updateUserProfile(String email, UpdateUserProfileDto updateUserProfileDto) {
+&nbsp;        // Retrieve user by email
+<b class="fc">&nbsp;        Users user = userRepo.findByEmail(email);</b>
+<b class="fc">&nbsp;        if (user == null) {</b>
+<b class="fc">&nbsp;            throw new IllegalArgumentException(&quot;User not found with email: &quot; + email);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Update fields only if non-null and non-blank
+<b class="pc">&nbsp;        if (updateUserProfileDto.getFirstName() != null &amp;&amp; !updateUserProfileDto.getFirstName().isBlank()) {</b>
+<b class="fc">&nbsp;            user.setFirstName(updateUserProfileDto.getFirstName());</b>
+&nbsp;        }
+<b class="pc">&nbsp;        if (updateUserProfileDto.getLastName() != null &amp;&amp; !updateUserProfileDto.getLastName().isBlank()) {</b>
+<b class="fc">&nbsp;            user.setLastName(updateUserProfileDto.getLastName());</b>
+&nbsp;        }
+<b class="pc">&nbsp;        if (updateUserProfileDto.getPhoneNumber() != null &amp;&amp; !updateUserProfileDto.getPhoneNumber().isBlank()) {</b>
+<b class="fc">&nbsp;            user.setPhoneNumber(updateUserProfileDto.getPhoneNumber());</b>
+&nbsp;        }
+&nbsp;
+&nbsp;
+<b class="fc">&nbsp;        userRepo.save(user);</b>
+<b class="fc">&nbsp;        return &quot;User profile updated successfully!&quot;;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;UserResponseDTO&gt; getAllUsers(String username) {
+&nbsp;        // Hardcoded admin check
+<b class="fc">&nbsp;        if (!&quot;admin&quot;.equalsIgnoreCase(username)) {</b>
+<b class="fc">&nbsp;            throw new IllegalArgumentException(&quot;Only admin can view all users&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return userRepo.findAll().stream()</b>
+<b class="fc">&nbsp;                .map(user -&gt; {</b>
+<b class="fc">&nbsp;                    UserResponseDTO dto = new UserResponseDTO();</b>
+<b class="fc">&nbsp;                    dto.setId(user.getId());</b>
+<b class="fc">&nbsp;                    dto.setFirstName(user.getFirstName());</b>
+<b class="fc">&nbsp;                    dto.setLastName(user.getLastName());</b>
+<b class="fc">&nbsp;                    dto.setEmail(user.getEmail());</b>
+<b class="fc">&nbsp;                    dto.setPhoneNumber(user.getPhoneNumber());</b>
+<b class="fc">&nbsp;                    dto.setRole(user.getRole());</b>
+<b class="fc">&nbsp;                    dto.setBlocked(user.isBlocked());</b>
+<b class="fc">&nbsp;                    return dto;</b>
+&nbsp;                })
+<b class="fc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String toggleBlockStatus(Long userId) {
+<b class="fc">&nbsp;        Users user = userRepo.findById(userId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;User not found with id: &quot; + userId));</b>
+&nbsp;
+&nbsp;        // Toggle the isBlocked status (XOR-like operation)
+<b class="fc">&nbsp;        user.setBlocked(!user.isBlocked());</b>
+&nbsp;
+<b class="fc">&nbsp;        userRepo.save(user);</b>
+&nbsp;
+<b class="pc">&nbsp;        return &quot;User &quot; + userId + &quot; is now &quot; + (user.isBlocked() ? &quot;blocked&quot; : &quot;unblocked&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-04-07 13:32</div>
+</div>
+</body>
+</html>

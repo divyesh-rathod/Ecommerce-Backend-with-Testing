@@ -1,0 +1,248 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > ProductService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">Java.ecom.coding.servicetest</a>
+</div>
+
+<h1>Coverage Summary for Class: ProductService (Java.ecom.coding.servicetest)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">ProductService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    70.8%
+  </span>
+  <span class="absValue">
+    (17/24)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    93.5%
+  </span>
+  <span class="absValue">
+    (43/46)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package Java.ecom.coding.servicetest;
+&nbsp;import java.io.IOException;
+&nbsp;
+&nbsp;import Java.ecom.coding.dto.UpdateProductsDto;
+&nbsp;import Java.ecom.coding.dto.AddProductsDto;
+&nbsp;import Java.ecom.coding.model.Product;
+&nbsp;import Java.ecom.coding.repo.ProductRepo;
+&nbsp;import Java.ecom.coding.repo.UserRepo;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;import org.springframework.util.StringUtils;
+&nbsp;import org.springframework.web.multipart.MultipartFile;
+&nbsp;
+&nbsp;import java.nio.file.Files;
+&nbsp;import java.nio.file.Path;
+&nbsp;import java.nio.file.Paths;
+&nbsp;import java.nio.file.StandardCopyOption;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;import java.util.UUID;
+&nbsp;
+&nbsp;@Service
+<b class="fc">&nbsp;public class ProductService {</b>
+&nbsp;
+&nbsp;   @Autowired
+&nbsp;   private ProductRepo productRepo;
+&nbsp;   @Autowired
+&nbsp;   private UserRepo userRepo;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;    public String addProduct(String username, AddProductsDto dto, MultipartFile image) {
+<b class="fc">&nbsp;        if (!&quot;ADMIN&quot;.equals(username)) {</b>
+<b class="fc">&nbsp;            throw new IllegalArgumentException(&quot;Only admin can add products&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Generate unique filename
+<b class="fc">&nbsp;        String originalFilename = StringUtils.cleanPath(image.getOriginalFilename());</b>
+<b class="fc">&nbsp;        String fileExtension = originalFilename.substring(originalFilename.lastIndexOf(&quot;.&quot;));</b>
+<b class="fc">&nbsp;        String uniqueFilename = UUID.randomUUID() + fileExtension;</b>
+&nbsp;
+&nbsp;        // Create uploads directory if missing
+<b class="fc">&nbsp;        Path uploadPath = Paths.get(&quot;uploads&quot;).toAbsolutePath().normalize();</b>
+&nbsp;        try {
+<b class="fc">&nbsp;            Files.createDirectories(uploadPath);</b>
+&nbsp;
+&nbsp;            // Save file
+<b class="fc">&nbsp;            Path targetPath = uploadPath.resolve(uniqueFilename);</b>
+<b class="fc">&nbsp;            Files.copy(image.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);</b>
+&nbsp;        } catch (IOException ex) {
+<b class="nc">&nbsp;            throw new RuntimeException(&quot;Failed to save image&quot;, ex);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Save product with filename only (no path)
+<b class="fc">&nbsp;        Product product = new Product();</b>
+<b class="fc">&nbsp;        product.setProductName(dto.getProductName());</b>
+<b class="fc">&nbsp;        product.setPrice(dto.getPrice());</b>
+<b class="fc">&nbsp;        product.setQuantity(dto.getQuantity());</b>
+<b class="fc">&nbsp;        product.setProductImage(uniqueFilename); // Store only filename</b>
+&nbsp;
+<b class="fc">&nbsp;        productRepo.save(product);</b>
+<b class="fc">&nbsp;        return &quot;Product added successfully!&quot;;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;    public List&lt;Product&gt; getProductsByPriceRange(Double minPrice, Double maxPrice) {
+&nbsp;        // Set default values if necessary
+<b class="pc">&nbsp;        if (minPrice == null) {</b>
+<b class="nc">&nbsp;            minPrice = 0.0;</b>
+&nbsp;        }
+<b class="pc">&nbsp;        if (maxPrice == null) {</b>
+<b class="nc">&nbsp;            maxPrice = Double.MAX_VALUE;</b>
+&nbsp;        }
+<b class="fc">&nbsp;        return productRepo.findByPriceBetween(minPrice, maxPrice);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // New method to delete a product
+&nbsp;    public String deleteProduct(String userid, Long productId) {
+&nbsp;       // Users user = userRepo.findByEmail(userid);
+<b class="fc">&nbsp;         if (&quot;ADMIN&quot;.equals(userid)) {</b>
+<b class="fc">&nbsp;             if (!productRepo.existsById(productId)) {</b>
+<b class="fc">&nbsp;                 throw new IllegalArgumentException(&quot;Product with id &quot; + productId + &quot; does not exist&quot;);</b>
+&nbsp;             }
+<b class="fc">&nbsp;             productRepo.deleteById(productId);</b>
+<b class="fc">&nbsp;             return &quot;Product deleted successfully!&quot;;</b>
+&nbsp;        }
+&nbsp;         else {
+<b class="fc">&nbsp;             throw new IllegalArgumentException(&quot;Only admin can delete products&quot;);</b>
+&nbsp;         }
+&nbsp;
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    public List&lt;Product&gt; listAllProducts() {
+<b class="fc">&nbsp;            return productRepo.findAll();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String updateProduct(String username, Long productId, UpdateProductsDto updateProductDto) {
+<b class="fc">&nbsp;        if (!&quot;ADMIN&quot;.equals(username)) {</b>
+<b class="fc">&nbsp;            throw new IllegalArgumentException(&quot;Only admin can update products&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Optional&lt;Product&gt; optionalProduct = productRepo.findById(productId);</b>
+<b class="fc">&nbsp;        if (optionalProduct.isEmpty()) {</b>
+<b class="fc">&nbsp;            throw new IllegalArgumentException(&quot;Product with id &quot; + productId + &quot; does not exist&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Product product = optionalProduct.get();</b>
+&nbsp;
+&nbsp;        // Update fields if they&#39;re provided in the DTO
+<b class="pc">&nbsp;        if (updateProductDto.getProductName() != null) {</b>
+<b class="fc">&nbsp;            product.setProductName(updateProductDto.getProductName());</b>
+&nbsp;        }
+<b class="pc">&nbsp;        if (updateProductDto.getPrice() != null) {</b>
+<b class="fc">&nbsp;            product.setPrice(updateProductDto.getPrice());</b>
+&nbsp;        }
+<b class="pc">&nbsp;        if (updateProductDto.getQuantity() != null) {</b>
+<b class="fc">&nbsp;            product.setQuantity(updateProductDto.getQuantity());</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Update image reference if provided
+<b class="pc">&nbsp;        if (updateProductDto.getProductImage() != null &amp;&amp; !updateProductDto.getProductImage().isEmpty()) {</b>
+<b class="fc">&nbsp;            product.setProductImage(updateProductDto.getProductImage());</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        productRepo.save(product);</b>
+<b class="fc">&nbsp;        return &quot;Product updated successfully!&quot;;</b>
+&nbsp;    }
+&nbsp;}
+&nbsp;
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-04-07 13:32</div>
+</div>
+</body>
+</html>

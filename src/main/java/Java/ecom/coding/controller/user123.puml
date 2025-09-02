@@ -1,0 +1,106 @@
+@startuml
+' Database Layer (Entities)
+package "Database" {
+  class CartItem {
+    + id: Long
+    + quantity: Integer
+    + productId: Long
+    ' Additional fields as needed
+  }
+
+  class Order {
+    + id: Long
+    + userEmail: String
+    + totalAmount: Double
+    + orderDate: Date
+    ' Additional fields as needed
+  }
+
+  class Product {
+    + id: Long
+    + name: String
+    + price: Double
+    ' Additional fields as needed
+  }
+
+  class User {
+    + id: Long
+    + username: String
+    + email: String
+    ' Additional fields as needed
+  }
+}
+
+' Service Layer
+package "Services" {
+  class CartService {
+    + addItemsToCart(userId: Long, dto: AddToCartDto): String
+    + deleteItemFromCart(cartItemId: Long): String
+    + checkout(userId: Long): CheckoutResponseDto
+  }
+
+  class OrderService {
+    + createOrder(userEmail: String, productIds: List<Long>, quantities: List<Integer>, totalAmount: Double): Order
+    + getOrdersWithProductNames(userEmail: String): List<OrderWithProductNames>
+  }
+
+  class ProductService {
+    + addProduct(username: String, dto: AddProductsDto, image: MultipartFile): String
+    + getProductsByPriceRange(minPrice: Double, maxPrice: Double): List<Product>
+    + deleteProduct(username: String, productId: Long): String
+    + listAllProducts(): List<Product>
+    + updateProduct(username: String, productId: Long, dto: UpdateProductsDto): String
+  }
+
+  class UserService {
+    + userSignup(dto: Signupdto): String
+    + login(dto: Logindto): ResponseEntity<String>
+    + getAllUsers(username: String): List<UserResponseDTO>
+    + toggleBlockStatus(userId: Long): String
+  }
+}
+
+' Controller Layer
+package "Controllers" {
+  class CartController {
+    + addItemsToCart(userId: Long, addToCartDto: AddToCartDto): String
+    + deleteCartItem(cartItemId: Long): String
+    + checkout(userId: Long): CheckoutResponseDto
+  }
+
+  class OrderController {
+    + createOrder(request: OrderRequest): ResponseEntity<?>
+    + getUserOrders(userEmail: String): ResponseEntity<List<OrderService.OrderWithProductNames>>
+  }
+
+  class ProductController {
+    + addProducts(username: String, dto: AddProductsDto, image: MultipartFile): String
+    + filterProductsByPrice(minPrice: Double, maxPrice: Double): List<Product>
+    + deleteProduct(productId: Long, username: String): String
+    + listAllProducts(): List<Product>
+    + updateProduct(username: String, productId: Long, updateProductDto: UpdateProductsDto): String
+  }
+
+  class UserController {
+    + signup(signupdto: Signupdto): String
+    + login(logindto: Logindto): ResponseEntity<String>
+    + ping(): String
+    + getAllUsers(username: String): ResponseEntity<List<UserResponseDTO>>
+    + toggleUserBlockStatus(userId: Long): ResponseEntity<String>
+  }
+}
+
+' Relationships: Controllers use Services
+CartController --> CartService : uses
+OrderController --> OrderService : uses
+ProductController --> ProductService : uses
+UserController --> UserService : uses
+
+' Relationships: Services interact with Database (CRUD operations)
+CartService --> CartItem : "CRUD"
+OrderService --> Order : "CRUD"
+OrderService --> Product : "Fetch details"
+ProductService --> Product : "CRUD"
+UserService --> User : "CRUD"
+
+@enduml

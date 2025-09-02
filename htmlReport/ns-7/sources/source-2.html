@@ -1,0 +1,198 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CartService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">Java.ecom.coding.servicetest</a>
+</div>
+
+<h1>Coverage Summary for Class: CartService (Java.ecom.coding.servicetest)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">CartService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (10/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (36/36)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package  Java.ecom.coding.servicetest;
+&nbsp;
+&nbsp;
+&nbsp;import Java.ecom.coding.dto.AddToCartDto;
+&nbsp;import Java.ecom.coding.dto.CartItemDto;
+&nbsp;import Java.ecom.coding.dto.CheckoutResponseDto;
+&nbsp;import Java.ecom.coding.model.Cart;
+&nbsp;import Java.ecom.coding.model.Product;
+&nbsp;import Java.ecom.coding.repo.CartRepo;
+&nbsp;import Java.ecom.coding.repo.ProductRepo;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Service
+<b class="fc">&nbsp;public class CartService {</b>
+&nbsp;    @Autowired
+&nbsp;    private CartRepo cartRepo;
+&nbsp;    @Autowired
+&nbsp;    private ProductRepo productRepo;
+&nbsp;    public String addItemsToCart(long userid, AddToCartDto addToCartDto) {
+<b class="fc">&nbsp;        Product product=productRepo.findByProductName(addToCartDto.getProductName());</b>
+<b class="fc">&nbsp;        if (product == null) {</b>
+<b class="fc">&nbsp;            return &quot;Product not found!&quot;;</b>
+&nbsp;        }
+<b class="fc">&nbsp;        if (product.getQuantity() &lt; addToCartDto.getQuantity()) {</b>
+<b class="fc">&nbsp;            return &quot;Insufficient stock available!&quot;;</b>
+&nbsp;        }
+<b class="fc">&nbsp;        if(product.getQuantity()&gt;addToCartDto.getQuantity()){</b>
+<b class="fc">&nbsp;            Cart cart = new Cart();</b>
+<b class="fc">&nbsp;            cart.setUserId(userid);</b>
+<b class="fc">&nbsp;            cart.setProductName(product.getProductName());</b>
+<b class="fc">&nbsp;            cart.setQuantity(addToCartDto.getQuantity());</b>
+<b class="fc">&nbsp;            cart.setPrice(product.getPrice() * addToCartDto.getQuantity()); // Total price</b>
+&nbsp;
+&nbsp;            // Save to the cart table
+<b class="fc">&nbsp;            cartRepo.save(cart);</b>
+&nbsp;
+&nbsp;            // Update product quantity in the product table
+<b class="fc">&nbsp;            product.setQuantity(product.getQuantity() - addToCartDto.getQuantity());</b>
+<b class="fc">&nbsp;            productRepo.save(product);</b>
+&nbsp;
+<b class="fc">&nbsp;            return &quot;Item added to cart successfully!&quot;;</b>
+&nbsp;        }
+&nbsp;        else{
+<b class="fc">&nbsp;            throw new IllegalArgumentException(&quot;Not able to add product&quot;);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    public String deleteItemFromCart(Long cartItemId) {
+<b class="fc">&nbsp;        if (!cartRepo.existsById(cartItemId)) {</b>
+<b class="fc">&nbsp;            throw new IllegalArgumentException(&quot;Cart item not found&quot;);</b>
+&nbsp;        }
+<b class="fc">&nbsp;        cartRepo.deleteById(cartItemId);</b>
+<b class="fc">&nbsp;        return &quot;Cart item deleted successfully!&quot;;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    public CheckoutResponseDto checkout(long userId) {
+<b class="fc">&nbsp;        List&lt;Cart&gt; cartItems = cartRepo.findByUserId(userId);</b>
+<b class="fc">&nbsp;        List&lt;CartItemDto&gt; itemsDto = new ArrayList&lt;&gt;();</b>
+<b class="fc">&nbsp;        double total = 0.0;</b>
+&nbsp;
+<b class="fc">&nbsp;        for (Cart cart : cartItems) {</b>
+<b class="fc">&nbsp;            CartItemDto itemDto = new CartItemDto();</b>
+<b class="fc">&nbsp;            itemDto.setCartItemId(cart.getId());</b>
+<b class="fc">&nbsp;            itemDto.setProductName(cart.getProductName());</b>
+<b class="fc">&nbsp;            itemDto.setQuantity(cart.getQuantity());</b>
+<b class="fc">&nbsp;            itemDto.setPrice(cart.getPrice());</b>
+&nbsp;
+<b class="fc">&nbsp;            total += cart.getPrice();</b>
+<b class="fc">&nbsp;            itemsDto.add(itemDto);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        CheckoutResponseDto response = new CheckoutResponseDto();</b>
+<b class="fc">&nbsp;        response.setItems(itemsDto);</b>
+<b class="fc">&nbsp;        response.setTotalPrice(total);</b>
+<b class="fc">&nbsp;        return response;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-04-07 13:32</div>
+</div>
+</body>
+</html>
